@@ -47,8 +47,8 @@ dependencies = [
     "funasr",
     "spaces",
     "argbind",
-    "safetensors"
-
+    "safetensors",
+    "accelerate"
 ]
 
 [project.optional-dependencies]

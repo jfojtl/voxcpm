@@ -21,7 +21,7 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=torch.bfloat16,  # Use bfloat16 for memory efficiency
+        dtype=torch.bfloat16,  # Use bfloat16 for memory efficiency
         device_map="auto",  # Auto-detect device (MPS for Mac, CUDA for GPU)
     )
 
@@ -30,7 +30,7 @@ def main():
         tokenizer.pad_token = tokenizer.eos_token
 
     # Load dataset (assuming local Common Voice Czech)
-    dataset_path = "../assets/cv-corpus-24.0-2025-12-05/cs"
+    dataset_path = "./assets/cv-corpus-24.0-2025-12-05/cs"
     dataset = load_dataset("csv", data_files={"train": os.path.join(dataset_path, "train.tsv")}, sep="\t")
 
     # Preprocess: Extract and tokenize transcripts
@@ -44,7 +44,7 @@ def main():
     # Limit for testing (set to None for full training)
     limit = 1000  # Change to None to use full dataset
     if limit is not None:
-        tokenized_dataset = tokenized_dataset.select(range(min(limit, len(tokenized_dataset["train"]))))
+        tokenized_dataset["train"] = tokenized_dataset["train"].select(range(min(limit, len(tokenized_dataset["train"]))))
 
     # Data collator
     data_collator = DataCollatorForLanguageModeling(
@@ -64,7 +64,7 @@ def main():
         logging_steps=10,
         save_steps=500,
         save_total_limit=2,
-        evaluation_strategy="no",  # No eval for simplicity
+        eval_strategy="no",  # No eval for simplicity
         fp16=False,  # Use bfloat16 instead
         bf16=True,  # Enable bfloat16
         dataloader_num_workers=0,  # For Mac compatibility
